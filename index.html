@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lección 9 – Nutrición y Desnutrición | Escolaris</title>
+<style>
+  :root {
+    --naranja: #db6015;
+    --amarillo: #f7be00;
+    --azul-oscuro: #244b5a;
+    --rojo: #993921;
+    --azul-claro: #f0f8ff;
+    --blanco: #ffffff;
+    --sombra: 0 4px 20px rgba(36,75,90,0.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--azul-claro);
+    overflow: hidden;
+    width: 100vw; height: 100vh;
+  }
+
+  /* ── SLIDE SYSTEM ── */
+  .slide {
+    display: none;
+    position: absolute;
+    inset: 0;
+    padding: 24px 80px;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+  }
+  .slide.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+  /* ── NAV ARROWS ── */
+  .nav-arrow {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--azul-oscuro);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 52px; height: 52px;
+    font-size: 24px;
+    cursor: pointer;
+    z-index: 999;
+    transition: background .2s, transform .15s;
+    box-shadow: var(--sombra);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-arrow:hover { background: var(--naranja); transform: translateY(-50%) scale(1.08); }
+  #prevBtn { left: 10px; }
+  #nextBtn { right: 10px; }
+
+  /* ── PROGRESS ── */
+  .progress-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    height: 6px; background: #dde6ea;
+    z-index: 998;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--naranja), var(--amarillo));
+    transition: width .4s ease;
+  }
+  .slide-counter {
+    position: fixed; bottom: 12px; right: 16px;
+    font-size: 12px; color: var(--azul-oscuro); font-weight: 600;
+    z-index: 998;
+  }
+
+  /* ── SHARED COMPONENTS ── */
+  .card {
+    background: var(--blanco);
+    border-radius: 18px;
+    padding: 24px 28px;
+    box-shadow: var(--sombra);
+    width: 100%; max-width: 760px;
+  }
+  .badge {
+    background: var(--naranja);
+    color: #fff;
+    border-radius: 30px;
+    padding: 4px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-block;
+    margin-bottom: 8px;
+  }
+  h1.slide-title {
+    font-size: clamp(22px, 4vw, 38px);
+    color: var(--azul-oscuro);
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: center;
+  }
+  h2.section-title {
+    font-size: clamp(18px, 3vw, 26px);
+    color: var(--azul-oscuro);
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  p.body-text { font-size: 15px; line-height: 1.7; color: #2d4a56; }
+  .highlight { color: var(--naranja); font-weight: 700; }
+
+  /* ── SLIDE 1: PORTADA ── */
+  #s1 { background: linear-gradient(145deg, var(--azul-oscuro) 0%, #1a3644 100%); }
+  #s1 .portada-wrap {
+    text-align: center; color: white; max-width: 700px;
+  }
+  #s1 .portada-logo {
+    font-size: 13px; letter-spacing: 3px; color: var(--amarillo);
+    text-transform: uppercase; font-weight: 700; margin-bottom: 6px;
+  }
+  #s1 .emoji-big { font-size: clamp(64px, 10vw, 100px); margin: 12px 0; }
+  #s1 h1 { font-size: clamp(26px, 5vw, 48px); font-weight: 900; color: #fff; margin-bottom: 8px; }
+  #s1 .subtitle {
+    font-size: 16px; color: #c9dde5; margin-bottom: 20px;
+  }
+  #s1 .msg-box {
+    background: rgba(247,190,0,.15);
+    border: 2px solid var(--amarillo);
+    border-radius: 14px;
+    padding: 14px 22px;
+    font-size: 15px; color: var(--amarillo);
+    font-weight: 600;
+  }
+  #s1 .chips { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+  #s1 .chip {
+    background: rgba(255,255,255,.12);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 13px; color: #e0edf2;
+  }
+
+  /* ── SLIDE 2: OBJETIVOS ── */
+  #s2 { background: var(--azul-claro); }
+  .objetivo-item {
+    display: flex; gap: 14px; align-items: flex-start;
+    background: var(--blanco); border-radius: 14px;
+    padding: 14px 18px; margin-bottom: 12px;
+    box-shadow: 0 2px 10px rgba(36,75,90,.08);
+    border-left: 5px solid var(--naranja);
+  }
+  .objetivo-num {
+    background: var(--naranja); color: #fff;
+    border-radius: 50%; width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 15px; flex-shrink: 0;
+  }
+
+  /* ── SLIDE 3: CONOCIMIENTOS PREVIOS ── */
+  #s3 { background: #fff8f0; }
+  .previa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; max-width: 720px; }
+  .previa-card {
+    background: var(--blanco); border-radius: 16px; padding: 18px;
+    text-align: center; cursor: pointer;
+    box-shadow: var(--sombra);
+    border: 3px solid transparent;
+    transition: border .2s, transform .15s;
+    user-select: none;
+  }
+  .previa-card:hover { border-color: var(--amarillo); transform: translateY(-3px); }
+  .previa-card.selected { border-color: var(--naranja); background: #fff4ec; }
+  .previa-card .emoji { font-size: 36px; display: block; margin-bottom: 8px; }
+  .previa-card p { font-size: 13px; color: var(--azul-oscuro); line-height: 1.5; font-weight: 500; }
+
+  /* ── SLIDE 4: PALABRAS CLAVE ── */
+  #s4 { background: linear-gradient(135deg, #eaf7fb 0%, #f0f8ff 100%); }
+  .vocab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; width: 100%; max-width: 760px; }
+  .vocab-card {
+    background: var(--blanco); border-radius: 16px; padding: 20px;
+    text-align: center; box-shadow: var(--sombra);
+    border-top: 5px solid var(--amarillo);
+    cursor: pointer;
+    transition: transform .15s;
+  }
+  .vocab-card:hover { transform: scale(1.02); }
+  .vocab-card .v-emoji { font-size: 40px; margin-bottom: 10px; }
+  .vocab-card .v-word { font-size: 17px; font-weight: 800; color: var(--azul-oscuro); margin-bottom: 6px; }
+  .vocab-card .v-def { font-size: 12.5px; color: #4a6a78; line-height: 1.5; }
+  .vocab-card.revealed .v-def { background: #f0f8ff; border-radius: 8px; padding: 6px; }
+
+  /* ── SLIDE 5-7: CONTENIDO PRINCIPAL ── */
+  .content-slide { background: var(--blanco); }
+  .content-inner { max-width: 760px; width: 100%; }
+  .content-header {
+    background: linear-gradient(90deg, var(--naranja), var(--rojo));
+    border-radius: 14px; padding: 16px 22px; margin-bottom: 20px; color: #fff;
+  }
+  .content-header h2 { font-size: 20px; font-weight: 800; }
+  .content-header p { font-size: 13px; opacity: .85; }
+  .info-block {
+    display: flex; gap: 14px; align-items: flex-start;
+    background: #f8fdff; border-radius: 12px;
+    padding: 14px 18px; margin-bottom: 12px;
+    border-left: 4px solid var(--azul-oscuro);
+  }
+  .info-block .ico { font-size: 28px; flex-shrink: 0; }
+  .info-block .info-text { font-size: 14px; line-height: 1.6; color: #2d4a56; }
+  .info-block .info-text strong { color: var(--azul-oscuro); }
+
+  /* Pirámide visual */
+  .piramide-wrap { width: 100%; max-width: 480px; text-align: center; }
+  .piramide-nivel {
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 8px; margin: 4px auto; cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+    font-size: 13px; font-weight: 700; color: #fff; padding: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.15);
+  }
+  .piramide-nivel:hover { transform: scale(1.03); box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+  .piramide-tip { font-size: 11px; color: #4a6a78; margin-top: 4px; }
+
+  /* ── SLIDE 8: EXPLORACIÓN VISUAL ── */
+  #s8 { background: linear-gradient(135deg, #f0f8ff, #e8f4f8); }
+  .exploracion-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    width: 100%; max-width: 720px;
+  }
+  .exp-item {
+    background: var(--blanco); border-radius: 16px; padding: 18px;
+    text-align: center; cursor: pointer;
+    box-shadow: var(--sombra);
+    transition: transform .2s, border .2s;
+    border: 3px solid transparent;
+    position: relative; overflow: hidden;
+  }
+  .exp-item:hover { transform: translateY(-4px); border-color: var(--naranja); }
+  .exp-item .exp-emoji { font-size: 44px; display: block; margin-bottom: 10px; }
+  .exp-item .exp-title { font-size: 14px; font-weight: 700; color: var(--azul-oscuro); margin-bottom: 6px; }
+  .exp-item .exp-detail {
+    font-size: 12px; color: #4a6a78; line-height: 1.5;
+    display: none; border-top: 1px solid #eee; padding-top: 8px; margin-top: 6px;
+  }
+  .exp-item.open .exp-detail { display: block; }
+  .exp-hint { font-size: 12px; color: var(--naranja); font-weight: 600; }
+
+  /* ── SLIDE 9: ACTIVIDAD COMPRENSIÓN ── */
+  #s9 { background: #fff8f0; }
+  .quiz-wrap { max-width: 700px; width: 100%; }
+  .quiz-question { font-size: 16px; font-weight: 700; color: var(--azul-oscuro); margin-bottom: 14px; line-height: 1.5; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-option {
+    background: var(--blanco); border: 3px solid #dde6ea;
+    border-radius: 12px; padding: 13px 18px;
+    cursor: pointer; font-size: 14px; color: #2d4a56;
+    font-weight: 500; transition: all .2s;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .quiz-option:hover { border-color: var(--naranja); background: #fff4ec; }
+  .quiz-option.correct { border-color: #27ae60; background: #eafaf1; color: #1e8449; }
+  .quiz-option.wrong { border-color: #e74c3c; background: #fdedec; color: #c0392b; }
+  .quiz-option.disabled { pointer-events: none; opacity: .7; }
+  .quiz-feedback {
+    border-radius: 12px; padding: 14px 18px; margin-top: 14px;
+    font-size: 14px; font-weight: 600; display: none; line-height: 1.6;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: #eafaf1; color: #1e8449; border: 2px solid #27ae60; }
+  .quiz-feedback.fail { background: #fdedec; color: #c0392b; border: 2px solid #e74c3c; }
+  .retry-btn {
+    margin-top: 10px; background: var(--naranja); color: #fff;
+    border: none; border-radius: 8px; padding: 8px 20px;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    display: none; transition: background .2s;
+  }
+  .retry-btn:hover { background: var(--rojo); }
+  .retry-btn.show { display: inline-block; }
+  .progress-q {
+    font-size: 12px; color: #7a9aaa; margin-bottom: 16px; font-weight: 600;
+  }
+
+  /* ── SLIDE 10: JUEGO EDUCATIVO ── */
+  #s10 { background: linear-gradient(135deg, #1a3644, #244b5a); }
+  #s10 h2.section-title { color: #fff; }
+  .juego-wrap { max-width: 720px; width: 100%; }
+  .juego-instruccion {
+    background: rgba(247,190,0,.15); border: 2px solid var(--amarillo);
+    border-radius: 12px; padding: 12px 18px; margin-bottom: 18px;
+    font-size: 13px; color: var(--amarillo); font-weight: 600;
+  }
+  .juego-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .alimento-btn {
+    background: rgba(255,255,255,.1);
+    border: 3px solid rgba(255,255,255,.2);
+    border-radius: 14px; padding: 14px 10px; text-align: center;
+    cursor: pointer; color: #fff; font-size: 13px; font-weight: 600;
+    transition: all .2s;
+  }
+  .alimento-btn .a-emoji { font-size: 32px; display: block; margin-bottom: 6px; }
+  .alimento-btn:hover { background: rgba(247,190,0,.2); border-color: var(--amarillo); }
+  .alimento-btn.selected-nutre { background: rgba(39,174,96,.25); border-color: #27ae60; }
+  .alimento-btn.selected-no { background: rgba(231,76,60,.25); border-color: #e74c3c; }
+  .cat-btns { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .cat-btn {
+    padding: 10px 20px; border-radius: 10px; border: none;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: transform .15s;
+  }
+  .cat-btn.nutre { background: #27ae60; color: #fff; }
+  .cat-btn.no-nutre { background: #e74c3c; color: #fff; }
+  .cat-btn:hover { transform: scale(1.05); }
+  .juego-feedback {
+    margin-top: 14px; border-radius: 12px; padding: 12px 16px;
+    font-size: 14px; font-weight: 600; display: none;
+  }
+  .juego-feedback.show { display: block; }
+  .juego-feedback.ok { background: rgba(39,174,96,.2); color: #2ecc71; }
+  .juego-feedback.fail { background: rgba(231,76,60,.2); color: #e74c3c; }
+  .juego-score {
+    font-size: 13px; color: var(--amarillo); font-weight: 700; margin-top: 8px;
+  }
+
+  /* ── SLIDE 11: APLICACIÓN PRÁCTICA ── */
+  #s11 { background: var(--blanco); }
+  .caso-box {
+    background: linear-gradient(135deg, #f0f8ff, #e8f4f8);
+    border-radius: 18px; padding: 24px 28px;
+    border-left: 6px solid var(--naranja);
+    max-width: 720px; width: 100%; margin-bottom: 20px;
+  }
+  .caso-box .caso-title { font-size: 15px; font-weight: 800; color: var(--naranja); margin-bottom: 10px; }
+  .caso-box p { font-size: 14px; line-height: 1.7; color: #2d4a56; }
+  .practica-options { display: flex; flex-direction: column; gap: 10px; max-width: 720px; width: 100%; }
+  .practica-option {
+    background: #f8fdff; border: 3px solid #dde6ea; border-radius: 12px;
+    padding: 13px 18px; cursor: pointer; font-size: 14px; color: #2d4a56;
+    font-weight: 500; transition: all .2s;
+  }
+  .practica-option:hover { border-color: var(--naranja); }
+  .practica-option.best { border-color: #27ae60; background: #eafaf1; }
+  .practica-option.ok-choice { border-color: var(--amarillo); background: #fffde7; }
+  .practica-feedback {
+    border-radius: 12px; padding: 14px 18px; margin-top: 12px;
+    font-size: 14px; display: none; max-width: 720px; width: 100%;
+  }
+  .practica-feedback.show { display: block; }
+
+  /* ── SLIDE 12: REPASO FINAL ── */
+  #s12 { background: #f0f8ff; }
+  .repaso-card {
+    background: var(--blanco); border-radius: 18px; padding: 24px;
+    box-shadow: var(--sombra); max-width: 700px; width: 100%;
+  }
+  .repaso-q-header { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; }
+  .repaso-q-num {
+    background: var(--azul-oscuro); color: #fff;
+    border-radius: 50%; width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 16px; flex-shrink: 0;
+  }
+  .repaso-q-text { font-size: 15px; font-weight: 700; color: var(--azul-oscuro); line-height: 1.5; }
+  .repaso-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .repaso-opt {
+    background: #f4f9fb; border: 2px solid #dde6ea; border-radius: 10px;
+    padding: 11px 16px; cursor: pointer; font-size: 13px; color: #2d4a56;
+    transition: all .2s;
+  }
+  .repaso-opt:hover { border-color: var(--naranja); background: #fff4ec; }
+  .repaso-opt.correct { border-color: #27ae60; background: #eafaf1; color: #1e8449; font-weight: 700; }
+  .repaso-opt.wrong { border-color: #e74c3c; background: #fdedec; color: #c0392b; }
+  .repaso-fb { font-size: 13px; margin-top: 6px; display: none; padding: 8px 12px; border-radius: 8px; font-weight: 600; }
+  .repaso-fb.show { display: block; }
+  .repaso-fb.ok { background: #eafaf1; color: #1e8449; }
+  .repaso-fb.fail { background: #fdedec; color: #c0392b; }
+  .repaso-nav { display: flex; gap: 10px; margin-top: 16px; }
+  .repaso-nav button {
+    padding: 9px 20px; border: none; border-radius: 8px;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all .15s;
+  }
+  .btn-next-q { background: var(--azul-oscuro); color: #fff; }
+  .btn-next-q:hover { background: var(--naranja); }
+  .btn-retry-q { background: #f0f0f0; color: #555; display: none; }
+  .btn-retry-q.show { display: block; }
+  .btn-retry-q:hover { background: #e0e0e0; }
+  .score-display {
+    text-align: center; font-size: 22px; font-weight: 800;
+    color: var(--azul-oscuro); margin: 10px 0 4px;
+  }
+  .score-msg { text-align: center; font-size: 14px; color: #4a6a78; }
+
+  /* ── SLIDE 13: METACOGNICIÓN ── */
+  #s13 { background: linear-gradient(135deg, #fff8f0, #fef3e2); }
+  .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 720px; width: 100%; }
+  .meta-card {
+    background: var(--blanco); border-radius: 16px; padding: 20px;
+    box-shadow: var(--sombra); cursor: pointer;
+    border-bottom: 5px solid var(--amarillo);
+    transition: transform .2s;
+    text-align: center;
+  }
+  .meta-card:hover { transform: translateY(-3px); }
+  .meta-card .m-emoji { font-size: 40px; margin-bottom: 10px; }
+  .meta-card .m-q { font-size: 14px; font-weight: 700; color: var(--azul-oscuro); margin-bottom: 8px; }
+  .meta-card .m-space {
+    background: #f0f8ff; border-radius: 8px; padding: 10px;
+    font-size: 12px; color: #7a9aaa; font-style: italic;
+    min-height: 50px; border: 2px dashed #bcd4de;
+  }
+  .meta-card.clicked .m-space {
+    background: #fff4ec; border-color: var(--naranja);
+    color: var(--naranja); font-style: normal; font-weight: 600;
+  }
+  .meta-answers { display: none; }
+  .meta-card.clicked .meta-answers { display: block; }
+
+  /* ── SLIDE 14: CIERRE ── */
+  #s14 { background: linear-gradient(145deg, var(--naranja), var(--rojo)); }
+  .cierre-wrap { text-align: center; color: #fff; max-width: 680px; }
+  .cierre-wrap .trophy { font-size: 80px; margin-bottom: 16px; }
+  .cierre-wrap h1 { font-size: clamp(28px, 5vw, 46px); font-weight: 900; margin-bottom: 8px; }
+  .cierre-wrap .sub { font-size: 16px; opacity: .9; margin-bottom: 20px; }
+  .cierre-wrap .sello {
+    display: inline-block;
+    background: rgba(255,255,255,.2);
+    border: 3px solid rgba(255,255,255,.6);
+    border-radius: 50%;
+    width: 130px; height: 130px;
+    margin: 0 auto 20px;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    font-weight: 800; font-size: 14px;
+    text-transform: uppercase; letter-spacing: 1px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+  .cierre-wrap .sello .sello-star { font-size: 36px; display: block; }
+  .logros-grid { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+  .logro-chip {
+    background: rgba(255,255,255,.2);
+    border-radius: 30px; padding: 6px 16px;
+    font-size: 13px; font-weight: 700;
+    border: 2px solid rgba(255,255,255,.4);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .slide { padding: 20px 60px 60px; }
+    .nav-arrow { width: 42px; height: 42px; font-size: 20px; }
+    .previa-grid, .meta-grid, .juego-grid, .exploracion-grid { grid-template-columns: 1fr; }
+    .vocab-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV ARROWS -->
+<button class="nav-arrow" id="prevBtn" onclick="changeSlide(-1)">&#8592;</button>
+<button class="nav-arrow" id="nextBtn" onclick="changeSlide(1)">&#8594;</button>
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="slide-counter" id="slideCounter"></div>
+
+<!-- ============================
+     SLIDE 1: PORTADA
+============================= -->
+<div class="slide active" id="s1">
+  <div class="portada-wrap">
+    <div class="portada-logo">🌿 Escolaris · Ciencias Naturales</div>
+    <div class="emoji-big">🥗</div>
+    <h1>Nutrición y Desnutrición</h1>
+    <div class="subtitle">Lección 9 · 4° Primaria</div>
+    <div class="msg-box">
+      ¡Hoy descubriremos cómo los alimentos son el combustible de nuestro cuerpo! 🚀
+    </div>
+    <div class="chips">
+      <div class="chip">📚 Ciencias Naturales</div>
+      <div class="chip">🧒 4° Primaria</div>
+      <div class="chip">⏱ Lección 9</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 2: OBJETIVOS
+============================= -->
+<div class="slide" id="s2">
+  <div style="max-width:700px;width:100%">
+    <div class="badge">🎯 Objetivos de aprendizaje</div>
+    <h1 class="slide-title" style="margin-bottom:24px">¿Qué vamos a aprender hoy?</h1>
+    <div class="objetivo-item">
+      <div class="objetivo-num">1</div>
+      <div>
+        <strong style="color:var(--azul-oscuro)">Comprender qué es la nutrición</strong>
+        <p style="font-size:13px;color:#4a6a78;margin-top:3px">Explicar cómo el cuerpo usa los alimentos para crecer, moverse y mantenerse sano.</p>
+      </div>
+    </div>
+    <div class="objetivo-item">
+      <div class="objetivo-num">2</div>
+      <div>
+        <strong style="color:var(--azul-oscuro)">Identificar los nutrientes esenciales</strong>
+        <p style="font-size:13px;color:#4a6a78;margin-top:3px">Reconocer las proteínas, carbohidratos, grasas, vitaminas y minerales y su función.</p>
+      </div>
+    </div>
+    <div class="objetivo-item">
+      <div class="objetivo-num">3</div>
+      <div>
+        <strong style="color:var(--azul-oscuro)">Distinguir la desnutrición y sus consecuencias</strong>
+        <p style="font-size:13px;color:#4a6a78;margin-top:3px">Entender qué ocurre cuando el cuerpo no recibe suficientes nutrientes y cómo prevenirlo.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 3: CONOCIMIENTOS PREVIOS
+============================= -->
+<div class="slide" id="s3">
+  <div style="max-width:720px;width:100%;text-align:center">
+    <div class="badge">💭 Piensa y reflexiona</div>
+    <h1 class="slide-title" style="margin-bottom:8px">¿Qué sabes sobre los alimentos?</h1>
+    <p style="font-size:14px;color:#4a6a78;margin-bottom:20px">Toca las tarjetas que creas que son verdaderas para ti 👇</p>
+    <div class="previa-grid">
+      <div class="previa-card" onclick="toggleCard(this)">
+        <span class="emoji">🍎</span>
+        <p>Creo que comer frutas y verduras es importante para estar sano</p>
+      </div>
+      <div class="previa-card" onclick="toggleCard(this)">
+        <span class="emoji">⚡</span>
+        <p>Sé que los alimentos nos dan energía para movernos y pensar</p>
+      </div>
+      <div class="previa-card" onclick="toggleCard(this)">
+        <span class="emoji">🤔</span>
+        <p>No estoy seguro/a de qué es un "nutriente"</p>
+      </div>
+      <div class="previa-card" onclick="toggleCard(this)">
+        <span class="emoji">😟</span>
+        <p>He escuchado que algunos niños enferman por no comer bien</p>
+      </div>
+    </div>
+    <p style="font-size:12px;color:var(--naranja);margin-top:14px;font-weight:600">✅ ¡No hay respuestas incorrectas! Solo activa lo que ya sabes.</p>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 4: PALABRAS CLAVE
+============================= -->
+<div class="slide" id="s4">
+  <div style="max-width:760px;width:100%;text-align:center">
+    <div class="badge">📖 Palabras clave</div>
+    <h1 class="slide-title" style="margin-bottom:8px">Conceptos importantes</h1>
+    <p style="font-size:14px;color:#4a6a78;margin-bottom:20px">Toca cada tarjeta para ver la definición 👇</p>
+    <div class="vocab-grid">
+      <div class="vocab-card" onclick="toggleVocab(this)">
+        <div class="v-emoji">🍽️</div>
+        <div class="v-word">Nutrición</div>
+        <div class="v-def">Proceso por el cual el cuerpo obtiene y usa los nutrientes de los alimentos para funcionar correctamente, crecer y mantenerse sano.</div>
+      </div>
+      <div class="vocab-card" onclick="toggleVocab(this)">
+        <div class="v-emoji">🔬</div>
+        <div class="v-word">Nutriente</div>
+        <div class="v-def">Sustancia presente en los alimentos que el cuerpo necesita para obtener energía, crecer y reparar tejidos. Ejemplos: proteínas, carbohidratos, vitaminas.</div>
+      </div>
+      <div class="vocab-card" onclick="toggleVocab(this)">
+        <div class="v-emoji">⚠️</div>
+        <div class="v-word">Desnutrición</div>
+        <div class="v-def">Estado de salud deficiente causado por una alimentación insuficiente o desequilibrada que no aporta los nutrientes necesarios para el cuerpo.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 5: CONTENIDO – NUTRICIÓN
+============================= -->
+<div class="slide content-slide" id="s5">
+  <div class="content-inner">
+    <div class="content-header">
+      <h2>🍽️ ¿Qué es la nutrición?</h2>
+      <p>Parte 1 de 3 del contenido principal</p>
+    </div>
+    <div class="info-block">
+      <div class="ico">🔄</div>
+      <div class="info-text">
+        <strong>La nutrición</strong> es el conjunto de procesos por los cuales nuestro cuerpo <strong>digiere, absorbe y aprovecha</strong> los nutrientes que obtenemos de los alimentos.
+      </div>
+    </div>
+    <div class="info-block">
+      <div class="ico">⚡</div>
+      <div class="info-text">
+        Los alimentos nos aportan <strong>energía</strong> para movernos, pensar y mantener todos nuestros órganos funcionando: corazón, pulmones, cerebro y más.
+      </div>
+    </div>
+    <div class="info-block">
+      <div class="ico">🏗️</div>
+      <div class="info-text">
+        También usamos los nutrientes para <strong>crecer y reparar</strong> nuestro cuerpo: músculos, huesos, piel y órganos se renuevan constantemente gracias a lo que comemos.
+      </div>
+    </div>
+    <div class="info-block">
+      <div class="ico">🛡️</div>
+      <div class="info-text">
+        Una buena nutrición <strong>fortalece el sistema inmunológico</strong>, que es la defensa natural del cuerpo contra enfermedades y gérmenes.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 6: CONTENIDO – NUTRIENTES
+============================= -->
+<div class="slide content-slide" id="s6">
+  <div class="content-inner">
+    <div class="content-header" style="background:linear-gradient(90deg,var(--azul-oscuro),#3a6a80)">
+      <h2>🔬 Los 5 grupos de nutrientes</h2>
+      <p>Parte 2 de 3 del contenido principal</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="info-block" style="grid-column:1/-1">
+        <div class="ico">💪</div>
+        <div class="info-text"><strong>Proteínas:</strong> Construyen y reparan músculos, piel y órganos. Se encuentran en carnes, huevos, frijoles y lácteos.</div>
+      </div>
+      <div class="info-block">
+        <div class="ico">⚡</div>
+        <div class="info-text"><strong>Carbohidratos:</strong> Principal fuente de energía. Presentes en arroz, pan, pasta, papa y frutas.</div>
+      </div>
+      <div class="info-block">
+        <div class="ico">🫒</div>
+        <div class="info-text"><strong>Grasas saludables:</strong> Protegen órganos y absorben vitaminas. En aguacate, aceite de oliva, nueces y pescado.</div>
+      </div>
+      <div class="info-block">
+        <div class="ico">🌟</div>
+        <div class="info-text"><strong>Vitaminas:</strong> Regulan funciones del cuerpo y fortalecen defensas. En frutas, verduras y lácteos.</div>
+      </div>
+      <div class="info-block">
+        <div class="ico">🦴</div>
+        <div class="info-text"><strong>Minerales:</strong> Fortalecen huesos y dientes (calcio), transportan oxígeno (hierro). En leche, legumbres y verduras.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 7: CONTENIDO – DESNUTRICIÓN
+============================= -->
+<div class="slide content-slide" id="s7">
+  <div class="content-inner">
+    <div class="content-header" style="background:linear-gradient(90deg,var(--rojo),#c0392b)">
+      <h2>⚠️ La desnutrición</h2>
+      <p>Parte 3 de 3 del contenido principal</p>
+    </div>
+    <div class="info-block">
+      <div class="ico">❓</div>
+      <div class="info-text">
+        La <strong>desnutrición</strong> ocurre cuando una persona no consume suficientes nutrientes o cuando su cuerpo no puede absorberlos correctamente.
+      </div>
+    </div>
+    <div class="info-block">
+      <div class="ico">😔</div>
+      <div class="info-text">
+        <strong>Consecuencias:</strong> Crecimiento lento, cansancio extremo, cabello débil, piel pálida, sistema inmunológico débil y dificultades para concentrarse.
+      </div>
+    </div>
+    <div class="info-block">
+      <div class="ico">🌍</div>
+      <div class="info-text">
+        Puede ser causada por <strong>pobreza, acceso limitado a alimentos</strong>, enfermedades que dificultan la absorción de nutrientes, o una alimentación poco variada.
+      </div>
+    </div>
+    <div class="info-block">
+      <div class="ico">✅</div>
+      <div class="info-text">
+        <strong>Prevención:</strong> Comer variado, incluir todos los grupos de nutrientes, acceder a agua limpia y recibir atención médica regular.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 8: EXPLORACIÓN VISUAL
+============================= -->
+<div class="slide" id="s8">
+  <div style="max-width:720px;width:100%;text-align:center">
+    <div class="badge">🔍 Exploración visual</div>
+    <h1 class="slide-title" style="margin-bottom:6px">¿Qué hay en nuestros alimentos?</h1>
+    <p style="font-size:13px;color:#4a6a78;margin-bottom:18px">Toca cada alimento para descubrir sus nutrientes principales 👇</p>
+    <div class="exploracion-grid">
+      <div class="exp-item" onclick="toggleExp(this)">
+        <span class="exp-emoji">🥚</span>
+        <div class="exp-title">Huevo</div>
+        <div class="exp-hint">Toca para explorar</div>
+        <div class="exp-detail">
+          <strong>Proteínas de alta calidad</strong> para construir músculos. También contiene vitaminas A, D, B12 y minerales como el hierro. Es uno de los alimentos más completos.
+        </div>
+      </div>
+      <div class="exp-item" onclick="toggleExp(this)">
+        <span class="exp-emoji">🍌</span>
+        <div class="exp-title">Plátano</div>
+        <div class="exp-hint">Toca para explorar</div>
+        <div class="exp-detail">
+          Rico en <strong>carbohidratos</strong> que dan energía rápida. Contiene potasio (mineral que cuida el corazón) y vitaminas B6 y C.
+        </div>
+      </div>
+      <div class="exp-item" onclick="toggleExp(this)">
+        <span class="exp-emoji">🥦</span>
+        <div class="exp-title">Brócoli</div>
+        <div class="exp-hint">Toca para explorar</div>
+        <div class="exp-detail">
+          Excelente fuente de <strong>vitaminas C y K</strong>, calcio y fibra. Fortalece los huesos, el sistema inmunológico y ayuda a la digestión.
+        </div>
+      </div>
+      <div class="exp-item" onclick="toggleExp(this)">
+        <span class="exp-emoji">🥛</span>
+        <div class="exp-title">Leche</div>
+        <div class="exp-hint">Toca para explorar</div>
+        <div class="exp-detail">
+          Rica en <strong>calcio y vitamina D</strong>, fundamentales para el crecimiento y fortaleza de los huesos y dientes. También aporta proteínas.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 9: ACTIVIDAD COMPRENSIÓN
+============================= -->
+<div class="slide" id="s9">
+  <div class="quiz-wrap">
+    <div class="badge">🎯 Actividad de comprensión</div>
+    <h1 class="slide-title" style="margin-bottom:16px;font-size:22px">¿Cuánto aprendiste?</h1>
+    <div class="progress-q" id="quizProgress">Pregunta 1 de 4</div>
+    <div id="quizContainer"></div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 10: JUEGO EDUCATIVO
+============================= -->
+<div class="slide" id="s10">
+  <div class="juego-wrap">
+    <div class="badge" style="background:var(--amarillo);color:var(--azul-oscuro)">🎮 Juego educativo</div>
+    <h2 class="section-title">Clasifica los alimentos</h2>
+    <div class="juego-instruccion">
+      1️⃣ Toca un alimento para seleccionarlo · 2️⃣ Luego toca si "Nutre bien" o "No nutre bien" · 3️⃣ ¡Clasifica todos!
+    </div>
+    <div class="juego-grid" id="juegoGrid"></div>
+    <div class="cat-btns">
+      <button class="cat-btn nutre" onclick="clasificar(true)">✅ Nutre bien</button>
+      <button class="cat-btn no-nutre" onclick="clasificar(false)">❌ No nutre bien</button>
+      <button class="cat-btn" style="background:var(--azul-oscuro);color:#fff" onclick="reiniciarJuego()">🔄 Reiniciar</button>
+    </div>
+    <div class="juego-feedback" id="juegoFeedback"></div>
+    <div class="juego-score" id="juegoScore"></div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 11: APLICACIÓN PRÁCTICA
+============================= -->
+<div class="slide" id="s11">
+  <div style="max-width:720px;width:100%">
+    <div class="badge">🌎 Aplicación práctica</div>
+    <h1 class="slide-title" style="margin-bottom:16px;font-size:22px">¡Tomemos decisiones saludables!</h1>
+    <div class="caso-box">
+      <div class="caso-title">📖 Situación del día</div>
+      <p>Sofía tiene 10 años. En su casa solo hay arroz blanco, refrescos azucarados y papas fritas. Lleva tres semanas comiendo casi solo eso. Últimamente se cansa con facilidad, le duele la cabeza y no se concentra bien en clase.</p>
+    </div>
+    <p style="font-size:15px;font-weight:700;color:var(--azul-oscuro);margin-bottom:12px">¿Qué le recomendarías a Sofía? Toca la mejor opción:</p>
+    <div class="practica-options">
+      <div class="practica-option" onclick="elegirPractica(this,2)">
+        🍬 Que coma más dulces para tener más energía rápido.
+      </div>
+      <div class="practica-option" onclick="elegirPractica(this,0)">
+        🍎 Que agregue frutas, verduras, proteínas y tome agua para recuperar sus nutrientes.
+      </div>
+      <div class="practica-option" onclick="elegirPractica(this,1)">
+        🛌 Que descanse más horas y no cambie su alimentación.
+      </div>
+    </div>
+    <div class="practica-feedback" id="practicaFB"></div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 12: REPASO FINAL
+============================= -->
+<div class="slide" id="s12">
+  <div class="repaso-card">
+    <div class="badge">🔁 Repaso final</div>
+    <h1 class="slide-title" style="margin-bottom:16px;font-size:20px">Revisemos lo aprendido</h1>
+    <div id="repasoContainer"></div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 13: METACOGNICIÓN
+============================= -->
+<div class="slide" id="s13">
+  <div style="max-width:720px;width:100%;text-align:center">
+    <div class="badge" style="background:var(--amarillo);color:var(--azul-oscuro)">🧠 Metacognición</div>
+    <h1 class="slide-title" style="margin-bottom:8px">Piensa sobre tu aprendizaje</h1>
+    <p style="font-size:13px;color:#4a6a78;margin-bottom:18px">Toca cada tarjeta y reflexiona 💭</p>
+    <div class="meta-grid">
+      <div class="meta-card" onclick="toggleMeta(this, '¡Aprendí qué es la nutrición, los nutrientes esenciales y las consecuencias de la desnutrición!')">
+        <div class="m-emoji">💡</div>
+        <div class="m-q">¿Qué aprendí hoy?</div>
+        <div class="m-space">Toca para reflexionar...</div>
+      </div>
+      <div class="meta-card" onclick="toggleMeta(this, '¡Lo más importante es que todos los nutrientes son necesarios para que el cuerpo funcione bien!')">
+        <div class="m-emoji">⭐</div>
+        <div class="m-q">¿Qué fue lo más importante?</div>
+        <div class="m-space">Toca para reflexionar...</div>
+      </div>
+      <div class="meta-card" onclick="toggleMeta(this, 'Puedo comer más variado: incluir frutas, verduras, proteínas y tomar agua cada día.')">
+        <div class="m-emoji">🌱</div>
+        <div class="m-q">¿Cómo puedo aplicar esto en mi vida?</div>
+        <div class="m-space">Toca para reflexionar...</div>
+      </div>
+      <div class="meta-card" onclick="toggleMeta(this, 'Podría investigar: ¿cuánta agua debo tomar al día? ¿Cuál es la diferencia entre vitaminas y minerales?')">
+        <div class="m-emoji">🔍</div>
+        <div class="m-q">¿Qué me gustaría seguir aprendiendo?</div>
+        <div class="m-space">Toca para reflexionar...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 14: CIERRE
+============================= -->
+<div class="slide" id="s14">
+  <div class="cierre-wrap">
+    <div class="sello" style="display:flex;margin:0 auto 20px;">
+      <span class="sello-star">⭐</span>
+      <span>¡Misión<br>cumplida!</span>
+    </div>
+    <h1>¡Felicitaciones! 🎉</h1>
+    <p class="sub">Completaste la Lección 9 de Ciencias Naturales</p>
+    <div style="background:rgba(255,255,255,.15);border-radius:16px;padding:18px 24px;margin-bottom:18px;font-size:14px;line-height:1.8;text-align:left">
+      🌟 Hoy aprendiste qué es la <strong>nutrición</strong> y para qué sirve.<br>
+      🔬 Conociste los <strong>5 grupos de nutrientes</strong> esenciales.<br>
+      ⚠️ Entendiste qué es la <strong>desnutrición</strong> y cómo prevenirla.<br>
+      💪 Tomaste decisiones saludables en situaciones reales.
+    </div>
+    <div class="logros-grid">
+      <div class="logro-chip">🧠 Nutrición</div>
+      <div class="logro-chip">💪 Proteínas</div>
+      <div class="logro-chip">⚡ Energía</div>
+      <div class="logro-chip">🛡️ Prevención</div>
+    </div>
+    <p style="margin-top:18px;font-size:13px;opacity:.8">Colegio Escolaris · Educación Online · 4° Primaria</p>
+  </div>
+</div>
+
+<script>
+// ─── SLIDE NAVIGATION ───────────────────────────────────────
+const totalSlides = 14;
+let current = 1;
+
+function changeSlide(dir) {
+  const next = current + dir;
+  if (next < 1 || next > totalSlides) return;
+  document.getElementById('s' + current).classList.remove('active');
+  current = next;
+  document.getElementById('s' + current).classList.add('active');
+  updateNav();
+}
+
+function updateNav() {
+  document.getElementById('prevBtn').style.opacity = current === 1 ? '0.3' : '1';
+  document.getElementById('nextBtn').style.opacity = current === totalSlides ? '0.3' : '1';
+  const pct = ((current - 1) / (totalSlides - 1)) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('slideCounter').textContent = current + ' / ' + totalSlides;
+}
+updateNav();
+
+// ─── SLIDE 3: CONOCIMIENTOS PREVIOS ─────────────────────────
+function toggleCard(el) {
+  el.classList.toggle('selected');
+}
+
+// ─── SLIDE 4: VOCABULARIO ────────────────────────────────────
+function toggleVocab(el) {
+  el.classList.toggle('revealed');
+  const def = el.querySelector('.v-def');
+  if (el.classList.contains('revealed')) {
+    el.style.borderTopColor = 'var(--naranja)';
+  } else {
+    el.style.borderTopColor = 'var(--amarillo)';
+  }
+}
+
+// ─── SLIDE 8: EXPLORACIÓN ────────────────────────────────────
+function toggleExp(el) {
+  el.classList.toggle('open');
+  const hint = el.querySelector('.exp-hint');
+  hint.textContent = el.classList.contains('open') ? '▲ Cerrar' : 'Toca para explorar';
+}
+
+// ─── SLIDE 9: QUIZ ────────────────────────────────────────────
+const quizData = [
+  {
+    q: '¿Cuál es el principal nutriente que nos da energía para movernos y pensar?',
+    opts: ['Las vitaminas', 'Los carbohidratos', 'El agua', 'Los minerales'],
+    correct: 1,
+    fb_ok: '✅ ¡Correcto! Los carbohidratos son la principal fuente de energía del cuerpo. Los encontramos en alimentos como arroz, pan y frutas.',
+    fb_fail: '❌ No es la respuesta correcta. Los carbohidratos (en alimentos como arroz, pan y pasta) son la principal fuente de energía. Las vitaminas y minerales regulan funciones, pero no son la fuente principal de energía.'
+  },
+  {
+    q: '¿Qué nutriente es principalmente responsable de construir y reparar los músculos?',
+    opts: ['Los carbohidratos', 'Las vitaminas', 'Las proteínas', 'Las grasas'],
+    correct: 2,
+    fb_ok: '✅ ¡Excelente! Las proteínas son los "ladrillos" del cuerpo: construyen músculos, piel y órganos. Las encontramos en carnes, huevos y frijoles.',
+    fb_fail: '❌ Inténtalo de nuevo. Las proteínas (en carnes, huevos, frijoles) son las encargadas de construir y reparar músculos y tejidos del cuerpo.'
+  },
+  {
+    q: '¿Cuál de estas es una consecuencia de la desnutrición?',
+    opts: ['Demasiada energía', 'Crecimiento acelerado', 'Cansancio extremo y sistema inmunológico débil', 'Mejor concentración en la escuela'],
+    correct: 2,
+    fb_ok: '✅ ¡Muy bien! La desnutrición causa cansancio, debilidad, dificultad para concentrarse y hace que el cuerpo sea más vulnerable a enfermedades.',
+    fb_fail: '❌ Recuerda: la desnutrición debilita el cuerpo. Causa cansancio extremo, sistema inmunológico débil, crecimiento lento y dificultad para concentrarse.'
+  },
+  {
+    q: '¿Cuál de estos grupos de alimentos ayuda a fortalecer los huesos?',
+    opts: ['Refrescos azucarados y papas fritas', 'Lácteos (leche, queso) y verduras como el brócoli', 'Dulces y golosinas', 'Pan blanco y arroz únicamente'],
+    correct: 1,
+    fb_ok: '✅ ¡Correcto! Los lácteos y verduras como el brócoli son ricos en calcio y vitamina D, nutrientes esenciales para huesos y dientes fuertes.',
+    fb_fail: '❌ No exactamente. Los lácteos (leche, yogurt, queso) y verduras como el brócoli son ricos en calcio y vitamina D, que fortalecen los huesos.'
+  }
+];
+
+let quizIndex = 0;
+let quizDone = false;
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  document.getElementById('quizProgress').textContent = `Pregunta ${quizIndex + 1} de ${quizData.length}`;
+  const q = quizData[quizIndex];
+  let html = `<div class="quiz-question">${q.q}</div><div class="quiz-options">`;
+  q.opts.forEach((opt, i) => {
+    html += `<div class="quiz-option" onclick="checkQuiz(this,${i})">${opt}</div>`;
+  });
+  html += `</div>
+  <div class="quiz-feedback" id="qFeedback"></div>
+  <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+    <button class="retry-btn" id="qRetry" onclick="retryQuiz()">🔄 Intentar de nuevo</button>
+    <button class="retry-btn show" id="qNext" onclick="nextQuiz()" style="background:var(--azul-oscuro);display:none">Siguiente pregunta ➡️</button>
+  </div>`;
+  container.innerHTML = html;
+}
+
+function checkQuiz(el, idx) {
+  const opts = document.querySelectorAll('.quiz-option');
+  opts.forEach(o => o.classList.add('disabled'));
+  const fb = document.getElementById('qFeedback');
+  const retry = document.getElementById('qRetry');
+  const next = document.getElementById('qNext');
+  const q = quizData[quizIndex];
+  if (idx === q.correct) {
+    el.classList.add('correct');
+    fb.textContent = q.fb_ok;
+    fb.className = 'quiz-feedback show ok';
+    next.style.display = 'inline-block';
+  } else {
+    el.classList.add('wrong');
+    opts[q.correct].classList.add('correct');
+    fb.textContent = q.fb_fail;
+    fb.className = 'quiz-feedback show fail';
+    retry.classList.add('show');
+    next.style.display = 'inline-block';
+  }
+}
+
+function retryQuiz() { renderQuiz(); }
+
+function nextQuiz() {
+  quizIndex++;
+  if (quizIndex >= quizData.length) {
+    document.getElementById('quizContainer').innerHTML = `
+      <div style="text-align:center;padding:20px">
+        <div style="font-size:56px;margin-bottom:12px">🏆</div>
+        <div style="font-size:20px;font-weight:800;color:var(--azul-oscuro);margin-bottom:8px">¡Completaste la actividad!</div>
+        <div style="font-size:14px;color:#4a6a78">Respondiste las ${quizData.length} preguntas. ¡Sigue así!</div>
+        <button class="retry-btn show" style="margin-top:14px" onclick="quizIndex=0;renderQuiz()">🔄 Repetir actividad</button>
+      </div>`;
+    document.getElementById('quizProgress').textContent = `¡Completado! 🎉`;
+  } else {
+    renderQuiz();
+  }
+}
+
+renderQuiz();
+
+// ─── SLIDE 10: JUEGO ──────────────────────────────────────────
+const alimentos = [
+  { name: 'Manzana', emoji: '🍎', nutre: true },
+  { name: 'Refresco', emoji: '🥤', nutre: false },
+  { name: 'Pollo', emoji: '🍗', nutre: true },
+  { name: 'Papas fritas', emoji: '🍟', nutre: false },
+  { name: 'Espinaca', emoji: '🥬', nutre: true },
+  { name: 'Dulces', emoji: '🍬', nutre: false },
+  { name: 'Leche', emoji: '🥛', nutre: true },
+  { name: 'Hot dog', emoji: '🌭', nutre: false },
+];
+
+let selectedAlimento = null;
+let juegoScore = 0;
+let juegoTotal = 0;
+
+function renderJuego() {
+  const grid = document.getElementById('juegoGrid');
+  grid.innerHTML = '';
+  alimentos.forEach((a, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'alimento-btn';
+    btn.id = 'alimento-' + i;
+    btn.setAttribute('data-index', i);
+    btn.innerHTML = `<span class="a-emoji">${a.emoji}</span>${a.name}`;
+    btn.onclick = () => selectAlimento(i);
+    grid.appendChild(btn);
+  });
+}
+
+function selectAlimento(idx) {
+  document.querySelectorAll('.alimento-btn').forEach(b => {
+    b.classList.remove('selected-nutre', 'selected-no');
+    b.style.outline = 'none';
+  });
+  selectedAlimento = idx;
+  const btn = document.getElementById('alimento-' + idx);
+  btn.style.outline = '4px solid var(--amarillo)';
+}
+
+function clasificar(isNutre) {
+  if (selectedAlimento === null) {
+    showJuegoFB('⚠️ Primero toca un alimento para seleccionarlo.', false, false);
+    return;
+  }
+  const a = alimentos[selectedAlimento];
+  const btn = document.getElementById('alimento-' + selectedAlimento);
+  juegoTotal++;
+  if (a.nutre === isNutre) {
+    juegoScore++;
+    btn.classList.remove('selected-nutre', 'selected-no');
+    btn.classList.add(isNutre ? 'selected-nutre' : 'selected-no');
+    btn.style.outline = 'none';
+    btn.onclick = null;
+    showJuegoFB(`✅ ¡Correcto! El ${a.name} ${isNutre ? 'sí aporta nutrientes esenciales para el cuerpo.' : 'no es una buena fuente de nutrientes.'}`, true, false);
+  } else {
+    showJuegoFB(`❌ Casi. El ${a.name} ${a.nutre ? 'SÍ aporta nutrientes esenciales. Es un alimento nutritivo.' : 'NO es una buena fuente de nutrientes porque tiene muchas calorías vacías y pocos nutrientes.'}`, false, true);
+  }
+  document.getElementById('juegoScore').textContent = `Aciertos: ${juegoScore} / ${juegoTotal}`;
+  selectedAlimento = null;
+}
+
+function showJuegoFB(msg, ok, fail) {
+  const fb = document.getElementById('juegoFeedback');
+  fb.textContent = msg;
+  fb.className = 'juego-feedback show ' + (ok ? 'ok' : fail ? 'fail' : '');
+}
+
+function reiniciarJuego() {
+  juegoScore = 0; juegoTotal = 0; selectedAlimento = null;
+  document.getElementById('juegoFeedback').className = 'juego-feedback';
+  document.getElementById('juegoScore').textContent = '';
+  renderJuego();
+}
+
+renderJuego();
+
+// ─── SLIDE 11: PRÁCTICA ──────────────────────────────────────
+const practicaFBs = [
+  { cls: 'best', bg: '#eafaf1', bc: '#27ae60', txt: '✅ ¡Excelente elección! Una alimentación variada con frutas, verduras, proteínas y agua le dará a Sofía los nutrientes que necesita. Su cuerpo podrá recuperar energía, mejorar su concentración y fortalecer su sistema inmunológico.' },
+  { cls: 'ok-choice', bg: '#fffde7', bc: 'var(--amarillo)', txt: '🟡 El descanso ayuda, pero no es suficiente. El problema de Sofía es que su alimentación no aporta los nutrientes que su cuerpo necesita. Sin cambiar lo que come, el cansancio y los dolores de cabeza continuarán.' },
+  { cls: 'wrong', bg: '#fdedec', bc: '#e74c3c', txt: '❌ Los dulces no son la solución. Aunque dan energía muy rápida, no aportan proteínas, vitaminas ni minerales. Además, esa energía desaparece rápido y puede empeorar el problema de Sofía a largo plazo.' },
+];
+
+function elegirPractica(el, idx) {
+  document.querySelectorAll('.practica-option').forEach(o => {
+    o.style.pointerEvents = 'none';
+    o.style.opacity = '.6';
+  });
+  el.style.opacity = '1';
+  const fb = practicaFBs[idx];
+  el.style.borderColor = fb.bc;
+  el.style.background = fb.bg;
+  const fbEl = document.getElementById('practicaFB');
+  fbEl.style.background = fb.bg;
+  fbEl.style.borderLeft = `5px solid ${fb.bc}`;
+  fbEl.style.color = '#2d4a56';
+  fbEl.style.padding = '14px 18px';
+  fbEl.innerHTML = `<span style="font-size:14px">${fb.txt}</span><br><button style="margin-top:10px;padding:8px 18px;border:none;border-radius:8px;background:var(--azul-oscuro);color:#fff;font-weight:700;font-size:12px;cursor:pointer" onclick="reiniciarPractica()">🔄 Intentar de nuevo</button>`;
+  fbEl.className = 'practica-feedback show';
+}
+
+function reiniciarPractica() {
+  document.querySelectorAll('.practica-option').forEach(o => {
+    o.style.pointerEvents = 'auto';
+    o.style.opacity = '1';
+    o.style.borderColor = '';
+    o.style.background = '';
+  });
+  document.getElementById('practicaFB').className = 'practica-feedback';
+}
+
+// ─── SLIDE 12: REPASO ────────────────────────────────────────
+const repasoData = [
+  {
+    q: '¿Qué es la nutrición?',
+    opts: ['Comer mucho cada día', 'El proceso por el cual el cuerpo obtiene y usa los nutrientes de los alimentos', 'Solo el desayuno y la cena', 'Hacer ejercicio todos los días'],
+    correct: 1,
+    fb_ok: '✅ ¡Exacto! La nutrición es el proceso completo de obtener, absorber y usar los nutrientes para que el cuerpo funcione correctamente.',
+    fb_fail: '❌ La nutrición es el proceso por el cual el cuerpo obtiene, absorbe y aprovecha los nutrientes de los alimentos. No se trata solo de cuánto comemos.'
+  },
+  {
+    q: '¿Cuáles son los 5 grupos de nutrientes principales?',
+    opts: ['Frutas, verduras, carnes, lácteos y cereales', 'Proteínas, carbohidratos, grasas saludables, vitaminas y minerales', 'Desayuno, almuerzo, cena, merienda y postre', 'Agua, jugo, leche, té y café'],
+    correct: 1,
+    fb_ok: '✅ ¡Perfecto! Los 5 grupos son: proteínas, carbohidratos, grasas saludables, vitaminas y minerales. Cada uno cumple una función diferente.',
+    fb_fail: '❌ Los 5 grupos de nutrientes son: proteínas, carbohidratos, grasas saludables, vitaminas y minerales. Cada uno tiene una función distinta en el cuerpo.'
+  },
+  {
+    q: '¿Qué ocurre cuando una persona no recibe suficientes nutrientes?',
+    opts: ['Se pone más fuerte', 'Desarrolla desnutrición', 'Crece más rápido', 'No pasa nada'],
+    correct: 1,
+    fb_ok: '✅ ¡Correcto! La desnutrición es la consecuencia de no recibir suficientes nutrientes. Causa debilidad, crecimiento lento y el cuerpo se vuelve más vulnerable.',
+    fb_fail: '❌ Cuando el cuerpo no recibe suficientes nutrientes, desarrolla desnutrición, que causa debilidad, cansancio, crecimiento lento y enfermedades frecuentes.'
+  }
+];
+
+let repasoIdx = 0;
+
+function renderRepaso() {
+  const container = document.getElementById('repasoContainer');
+  if (repasoIdx >= repasoData.length) {
+    container.innerHTML = `<div style="text-align:center;padding:16px">
+      <div style="font-size:56px;margin-bottom:10px">🎯</div>
+      <div style="font-size:18px;font-weight:800;color:var(--azul-oscuro);margin-bottom:6px">¡Repaso completado!</div>
+      <div style="font-size:13px;color:#4a6a78;margin-bottom:12px">Revisaste todos los conceptos clave de la lección.</div>
+      <button onclick="repasoIdx=0;renderRepaso()" style="padding:10px 22px;border:none;border-radius:10px;background:var(--azul-oscuro);color:#fff;font-size:13px;font-weight:700;cursor:pointer">🔄 Repetir repaso</button>
+    </div>`;
+    return;
+  }
+  const q = repasoData[repasoIdx];
+  let optsHTML = q.opts.map((o, i) => `<div class="repaso-opt" onclick="checkRepaso(this,${i})">${o}</div>`).join('');
+  container.innerHTML = `
+    <div class="repaso-q-header">
+      <div class="repaso-q-num">${repasoIdx + 1}</div>
+      <div class="repaso-q-text">${q.q}</div>
+    </div>
+    <div class="repaso-options">${optsHTML}</div>
+    <div class="repaso-fb" id="rFB"></div>
+    <div class="repaso-nav">
+      <button class="btn-retry-q" id="rRetry" onclick="renderRepaso()">🔄 Reintentar</button>
+      <button class="btn-next-q" id="rNext" style="display:none" onclick="repasoIdx++;renderRepaso()">Siguiente ➡️</button>
+    </div>`;
+}
+
+function checkRepaso(el, idx) {
+  const opts = document.querySelectorAll('.repaso-opt');
+  opts.forEach(o => o.style.pointerEvents = 'none');
+  const q = repasoData[repasoIdx];
+  const fb = document.getElementById('rFB');
+  const retry = document.getElementById('rRetry');
+  const next = document.getElementById('rNext');
+  if (idx === q.correct) {
+    el.classList.add('correct');
+    fb.textContent = q.fb_ok;
+    fb.className = 'repaso-fb show ok';
+    next.style.display = 'inline-block';
+  } else {
+    el.classList.add('wrong');
+    opts[q.correct].classList.add('correct');
+    fb.textContent = q.fb_fail;
+    fb.className = 'repaso-fb show fail';
+    retry.classList.add('show');
+    next.style.display = 'inline-block';
+  }
+}
+
+renderRepaso();
+
+// ─── SLIDE 13: METACOGNICIÓN ─────────────────────────────────
+function toggleMeta(el, msg) {
+  el.classList.toggle('clicked');
+  const space = el.querySelector('.m-space');
+  if (el.classList.contains('clicked')) {
+    space.textContent = msg;
+  } else {
+    space.textContent = 'Toca para reflexionar...';
+  }
+}
+</script>
+</body>
+</html>
